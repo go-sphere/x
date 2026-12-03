@@ -3,10 +3,14 @@ module github.com/go-sphere/x
 go 1.27.4
 
 require (
+	github.com/alicebob/miniredis/v2 v2.40.0
 	github.com/go-sphere/httpx v0.0.7
 	github.com/go-sphere/httpx/stdx v0.0.7
 	github.com/go-sphere/sphere v0.0.8
+	github.com/hibiken/asynq v0.26.0
 	github.com/meilisearch/meilisearch-go v0.37.0
+	github.com/redis/go-redis/v9 v9.23.0
+	github.com/robfig/cron/v3 v3.0.1
 )
 
 require (
@@ -18,6 +22,11 @@ require (
 	github.com/go-sphere/confstore v0.0.6 // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
+	github.com/spf13/cast v1.10.0 // indirect
+	github.com/yuin/gopher-lua v1.1.2 // indirect
+	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/time v0.16.0 // indirect
+	google.golang.org/protobuf v1.36.12 // indirect
 )
