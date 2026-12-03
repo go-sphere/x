@@ -1,0 +1,23 @@
+module github.com/go-sphere/x
+
+go 1.27.4
+
+require (
+	github.com/go-sphere/httpx v0.0.7
+	github.com/go-sphere/httpx/stdx v0.0.7
+	github.com/go-sphere/sphere v0.0.8
+	github.com/meilisearch/meilisearch-go v0.37.0
+)
+
+require (
+	github.com/andybalholm/brotli v1.3.0 // indirect
+	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/go-playground/form/v4 v4.5.1 // indirect
+	github.com/go-sphere/confstore v0.0.6 // indirect
+	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+)
