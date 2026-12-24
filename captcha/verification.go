@@ -14,8 +14,6 @@ const (
 	DefaultMinuteLimit = 1
 	// DefaultDailyLimit defines the default maximum number of verification codes that can be sent per day.
 	DefaultDailyLimit = 100
-	// DefaultStoreSize defines the default initial capacity for the verification storage maps.
-	DefaultStoreSize = 100
 	// DefaultMaxAttempts defines the maximum number of failed verification attempts allowed
 	// for a number before further attempts are frozen to prevent brute forcing.
 	DefaultMaxAttempts = 5
@@ -39,17 +37,16 @@ type VerificationConfig struct {
 	DailyLimit  int `json:"daily_limit"`  // Codes per number per 24 hours (default DefaultDailyLimit)
 }
 
-// VerificationCode represents a verification code with its expiration time.
-type VerificationCode struct {
-	Code      string    `json:"code"`
-	ExpiresAt time.Time `json:"expires_at"`
+type storedCode struct {
+	code      string
+	expiresAt time.Time
 }
 
 // verificationStorage is the in-process store for codes, per-number rate-limit
 // counters, failure counts, and lockouts. Nothing is persisted.
 type verificationStorage struct {
 	// Store holds the one active code per number; SaveCode replaces it.
-	Store map[string]VerificationCode
+	Store map[string]storedCode
 
 	MinuteCounts map[string]int
 	DailyCounts  map[string]int
@@ -71,8 +68,8 @@ type verificationStorage struct {
 }
 
 func (s *verificationStorage) cleanExpired(number string, now time.Time) {
-	captcha, ok := s.Store[number]
-	if !ok || captcha.ExpiresAt.After(now) {
+	stored, ok := s.Store[number]
+	if !ok || stored.expiresAt.After(now) {
 		return
 	}
 	delete(s.Store, number)
@@ -136,13 +133,13 @@ func NewVerificationSystem(conf VerificationConfig) *VerificationSystem {
 	return &VerificationSystem{
 		config: conf,
 		store: &verificationStorage{
-			Store:            make(map[string]VerificationCode, DefaultStoreSize),
-			MinuteCounts:     make(map[string]int, DefaultStoreSize),
-			DailyCounts:      make(map[string]int, DefaultStoreSize),
-			MinuteTimestamps: make(map[string]time.Time, DefaultStoreSize),
-			DailyTimestamps:  make(map[string]time.Time, DefaultStoreSize),
-			FailedAttempts:   make(map[string]int, DefaultStoreSize),
-			LockedUntil:      make(map[string]time.Time, DefaultStoreSize),
+			Store:            make(map[string]storedCode),
+			MinuteCounts:     make(map[string]int),
+			DailyCounts:      make(map[string]int),
+			MinuteTimestamps: make(map[string]time.Time),
+			DailyTimestamps:  make(map[string]time.Time),
+			FailedAttempts:   make(map[string]int),
+			LockedUntil:      make(map[string]time.Time),
 		},
 	}
 }
@@ -191,9 +188,9 @@ func (s *VerificationSystem) SaveCode(number string, code string, expiresIn time
 	// above and the old code is replaced below.
 	delete(s.store.LockedUntil, number)
 
-	s.store.Store[number] = VerificationCode{
-		Code:      code,
-		ExpiresAt: now.Add(expiresIn),
+	s.store.Store[number] = storedCode{
+		code:      code,
+		expiresAt: now.Add(expiresIn),
 	}
 	if s.lastSweep.IsZero() {
 		s.lastSweep = now
@@ -238,12 +235,12 @@ func (s *VerificationSystem) Verify(number, code string) bool {
 		delete(s.store.FailedAttempts, number)
 	}
 
-	captcha, ok := s.store.Store[number]
+	stored, ok := s.store.Store[number]
 	if !ok {
 		return false
 	}
 
-	if subtle.ConstantTimeCompare([]byte(captcha.Code), []byte(code)) == 1 {
+	if subtle.ConstantTimeCompare([]byte(stored.code), []byte(code)) == 1 {
 		// Consume the matched code so it cannot be replayed.
 		delete(s.store.Store, number)
 		delete(s.store.FailedAttempts, number)
@@ -290,7 +287,7 @@ func (s *VerificationSystem) cleanExpiredLocked(now time.Time) {
 
 // GetCaptchaCount returns how many codes are stored for number: 1 while it has
 // an active code, otherwise 0. It does not expire entries first, so the count
-// can include a code past ExpiresAt.
+// can include a code that has expired.
 func (s *VerificationSystem) GetCaptchaCount(number string) int {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

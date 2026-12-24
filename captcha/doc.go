@@ -20,7 +20,7 @@
 //	go func() { _ = manager.Start(ctx) }()
 //	defer manager.Stop(context.Background())
 //
-//	if err := manager.SendCode("+8613800000000"); err != nil {
+//	if err := manager.SendCode(ctx, "+8613800000000"); err != nil {
 //		// errors.Is(err, captcha.ErrMinuteLimitExceeded) or
 //		// captcha.ErrDailyLimitExceeded when rate limited; otherwise the
 //		// sender failed.

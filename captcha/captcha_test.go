@@ -47,7 +47,7 @@ func TestManagerStartStopPrecedenceOverCanceledContext(t *testing.T) {
 
 type noopSender struct{}
 
-func (noopSender) SendCode(string, string) error {
+func (noopSender) SendCode(context.Context, string, string) error {
 	return nil
 }
 
@@ -68,7 +68,7 @@ func TestZeroConfigDoesNotDisableVerification(t *testing.T) {
 	m := NewManager(Config{}, sender)
 
 	const number = "13800000000"
-	if err := m.SendCode(number); err != nil {
+	if err := m.SendCode(t.Context(), number); err != nil {
 		t.Fatalf("SendCode: %v", err)
 	}
 
@@ -97,7 +97,7 @@ func TestNegativeConfigDoesNotPanic(t *testing.T) {
 	m := NewManager(Config{CodeLength: -1, CodeExpiresIn: -1}, sender)
 
 	const number = "13800000001"
-	if err := m.SendCode(number); err != nil {
+	if err := m.SendCode(t.Context(), number); err != nil {
 		t.Fatalf("SendCode: %v", err)
 	}
 	if sender.getNumber() != number {
@@ -122,13 +122,15 @@ func TestEmptyCodeIsNeverStored(t *testing.T) {
 
 type recordingSender struct {
 	mu     sync.Mutex
+	ctx    context.Context
 	number string
 	code   string
 }
 
-func (r *recordingSender) SendCode(number, code string) error {
+func (r *recordingSender) SendCode(ctx context.Context, number, code string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.ctx = ctx
 	r.number = number
 	r.code = code
 	return nil
@@ -148,12 +150,12 @@ func (r *recordingSender) getNumber() string {
 
 func TestManagerNilGuardsAndExpiryClamp(t *testing.T) {
 	var nilManager *Manager
-	if err := nilManager.SendCode("13800000010"); err == nil {
+	if err := nilManager.SendCode(t.Context(), "13800000010"); err == nil {
 		t.Fatal("nil Manager.SendCode succeeded, want error")
 	}
 
 	noSender := NewManager(Config{}, nil)
-	if err := noSender.SendCode("13800000011"); err == nil {
+	if err := noSender.SendCode(t.Context(), "13800000011"); err == nil {
 		t.Fatal("Manager(nil sender).SendCode succeeded, want error")
 	}
 	// Quota must not have been consumed by the failed SendCode above.
@@ -166,10 +168,23 @@ func TestManagerNilGuardsAndExpiryClamp(t *testing.T) {
 	if time.Duration(clamped.config.CodeExpiresIn)*time.Second <= 0 {
 		t.Fatalf("clamped expiry overflowed Duration: %d", clamped.config.CodeExpiresIn)
 	}
-	if err := clamped.SendCode("13800000012"); err != nil {
+	if err := clamped.SendCode(t.Context(), "13800000012"); err != nil {
 		t.Fatalf("SendCode with max CodeExpiresIn failed: %v", err)
 	}
 	if !clamped.Verify("13800000012", sender.getCode()) {
 		t.Fatal("code saved with clamped expiry failed verification")
+	}
+}
+
+func TestSendCodePassesContextToSender(t *testing.T) {
+	sender := &recordingSender{}
+	m := NewManager(Config{}, sender)
+	ctx, cancel := context.WithCancel(t.Context())
+	if err := m.SendCode(ctx, "13800000015"); err != nil {
+		t.Fatalf("SendCode: %v", err)
+	}
+	cancel()
+	if sender.ctx.Err() == nil {
+		t.Fatal("the sender's context is not the caller's")
 	}
 }

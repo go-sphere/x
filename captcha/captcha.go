@@ -12,8 +12,9 @@ import (
 // Implementations should handle the actual delivery mechanism (SMS, email, etc.).
 // Manager calls SendCode synchronously from Manager.SendCode, possibly from
 // several goroutines at once; a returned error is passed back to the caller.
+// ctx is the one given to Manager.SendCode.
 type Sender interface {
-	SendCode(number string, code string) error
+	SendCode(ctx context.Context, number string, code string) error
 }
 
 // Config holds the configuration parameters for the verification code system.
@@ -79,8 +80,8 @@ func NewManager(conf Config, sender Sender) *Manager {
 // Returns an error if code generation, storage, or delivery fails.
 // Rate-limit rejections are ErrMinuteLimitExceeded and ErrDailyLimitExceeded;
 // match them with errors.Is. When delivery fails, the stored code and the
-// consumed quota are not rolled back.
-func (m *Manager) SendCode(number string) error {
+// consumed quota are not rolled back. ctx is passed to the Sender.
+func (m *Manager) SendCode(ctx context.Context, number string) error {
 	if m == nil || m.sender == nil || m.verification == nil {
 		return errors.New("captcha: manager is not initialized")
 	}
@@ -88,7 +89,7 @@ func (m *Manager) SendCode(number string) error {
 	if err := m.verification.SaveCode(number, code, time.Duration(m.config.CodeExpiresIn)*time.Second); err != nil {
 		return err
 	}
-	return m.sender.SendCode(number, code)
+	return m.sender.SendCode(ctx, number, code)
 }
 
 // Verify validates a verification code for the given number.

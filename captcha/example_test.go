@@ -1,6 +1,7 @@
 package captcha_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 
@@ -12,7 +13,7 @@ type lastCodeSender struct {
 	code string
 }
 
-func (s *lastCodeSender) SendCode(number string, code string) error {
+func (s *lastCodeSender) SendCode(_ context.Context, number string, code string) error {
 	s.code = code
 	return nil
 }
@@ -22,14 +23,14 @@ func ExampleNewManager() {
 	manager := captcha.NewManager(captcha.Config{}, sender)
 
 	const number = "+8613800000000"
-	if err := manager.SendCode(number); err != nil {
+	if err := manager.SendCode(context.Background(), number); err != nil {
 		fmt.Println(err)
 		return
 	}
 	fmt.Println("code length:", len(sender.code))
 
 	// The default limit is one send per minute per number.
-	err := manager.SendCode(number)
+	err := manager.SendCode(context.Background(), number)
 	fmt.Println("resend:", err)
 	fmt.Println("rate limited:", errors.Is(err, captcha.ErrMinuteLimitExceeded))
 

@@ -284,10 +284,10 @@ func TestRateLimitErrorsAreSentinels(t *testing.T) {
 
 	// Manager.SendCode surfaces the same sentinel.
 	m := NewManager(Config{}, noopSender{})
-	if err := m.SendCode(number); err != nil {
+	if err := m.SendCode(t.Context(), number); err != nil {
 		t.Fatalf("SendCode: %v", err)
 	}
-	if err := m.SendCode(number); !errors.Is(err, ErrMinuteLimitExceeded) {
+	if err := m.SendCode(t.Context(), number); !errors.Is(err, ErrMinuteLimitExceeded) {
 		t.Fatalf("Manager.SendCode: got %v, want ErrMinuteLimitExceeded", err)
 	}
 }
@@ -320,7 +320,7 @@ func TestSaveCodeLazySweepWithoutManager(t *testing.T) {
 		t.Fatalf("first SaveCode: %v", err)
 	}
 	s.mu.Lock()
-	s.store.Store["13800000013"] = VerificationCode{Code: "111111", ExpiresAt: time.Now().Add(-time.Second)}
+	s.store.Store["13800000013"] = storedCode{code: "111111", expiresAt: time.Now().Add(-time.Second)}
 	s.store.DailyTimestamps["13800000013"] = time.Now().Add(-25 * time.Hour)
 	s.lastSweep = time.Now().Add(-2 * time.Minute)
 	s.mu.Unlock()
