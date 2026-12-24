@@ -10,6 +10,7 @@ covered by sphere's compatibility checks.
 | `reverseproxy` | Caching reverse proxy for net/http, backed by a sphere `cache.ByteCache` and `storage.Storage` |
 | `captcha` | One-time verification codes (SMS, email) with rate limits and lockout, in process memory |
 | `search`, `search/meilisearch` | Typed full-text search port and its Meilisearch driver |
+| `taskmanager` | Supervisor for named sphere tasks started and stopped at runtime |
 | `scheduler`, `scheduler/cron`, `scheduler/asynq` | Periodic-job and task-queue contract with robfig/cron and hibiken/asynq (Redis) drivers |
 
 ```sh
