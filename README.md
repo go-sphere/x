@@ -1,9 +1,8 @@
 # go-sphere/x
 
-Supplementary packages for [sphere](https://github.com/go-sphere/sphere), kept
-outside the framework module because their APIs are less stable or serve
-narrower use cases. They build on sphere's public interfaces; nothing here is
-covered by sphere's compatibility checks.
+Supplementary packages for [sphere](https://github.com/go-sphere/sphere): larger
+modules whose APIs are not settled yet. They build on sphere's public
+interfaces; nothing here is covered by sphere's compatibility checks.
 
 | Package | Purpose |
 |---|---|
@@ -14,8 +13,13 @@ covered by sphere's compatibility checks.
 | `taskmanager` | Supervisor for named sphere tasks started and stopped at runtime |
 | `scheduler`, `scheduler/cron`, `scheduler/asynq` | Periodic-job and task-queue contract with robfig/cron and hibiken/asynq (Redis) drivers |
 
+Like `golang.org/x`, this module has no release tags. The version is the commit:
+`go get` records it in `go.mod` as `v0.0.0-<date>-<hash>`, and any commit may
+change an API, so read the diff when you update.
+
 ```sh
-go get github.com/go-sphere/x
+go get github.com/go-sphere/x@latest    # newest commit on master
+go get github.com/go-sphere/x@<commit>  # a specific one
 ```
 
 `make check` runs tidy-check, lint and tests; `make verify` adds the race
