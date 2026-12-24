@@ -330,3 +330,46 @@ func TestSubscribeHonoursCancelWhileConfirmationStalls(t *testing.T) {
 		t.Fatal("Subscribe stayed blocked after its ctx was cancelled")
 	}
 }
+
+// TestStoppedSubscriptionReleasesConnection pins that a subscription gives its
+// Redis connection back and is forgotten once it is done.
+func TestStoppedSubscriptionReleasesConnection(t *testing.T) {
+	client := redistest.NewTestRedisClient(t)
+	ps, err := NewPubSub[int](WithClient(client))
+	if err != nil {
+		t.Fatalf("NewPubSub: %v", err)
+	}
+	t.Cleanup(func() { _ = ps.Stop(context.Background()) })
+	sub, err := ps.Subscribe(t.Context(), "topic", func(context.Context, int) error { return nil })
+	if err != nil {
+		t.Fatalf("Subscribe: %v", err)
+	}
+	subscribers := func() int64 {
+		counts, err := client.PubSubNumSub(t.Context(), "topic").Result()
+		if err != nil {
+			t.Fatalf("PubSubNumSub: %v", err)
+		}
+		return counts["topic"]
+	}
+	if got := subscribers(); got != 1 {
+		t.Fatalf("subscribers = %d, want 1", got)
+	}
+
+	if err := sub.Stop(); err != nil {
+		t.Fatalf("Stop: %v", err)
+	}
+	<-sub.Done()
+	ps.mu.RLock()
+	registered := len(ps.subscriptions)
+	ps.mu.RUnlock()
+	if registered != 0 {
+		t.Fatalf("registered topics = %d, want 0", registered)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for subscribers() != 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("the stopped subscription still holds its Redis connection")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}

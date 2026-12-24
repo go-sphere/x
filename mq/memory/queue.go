@@ -111,7 +111,6 @@ func (q *Queue[T]) Publish(ctx context.Context, topic string, data T) error {
 		case <-q.done:
 			return ErrQueueClosed
 		case <-ctx.Done():
-			tq.signalFreed()
 			return ctx.Err()
 		}
 	}

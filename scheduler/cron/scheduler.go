@@ -185,8 +185,8 @@ func (s *Scheduler) Start(ctx context.Context) error {
 		return scheduler.ErrAfterStart
 	}
 
-	// Handlers get a context of their own instead of runCtx: task.Group cancels
-	// the context it passes to Start before it invokes Stop, and in-flight jobs
+	// Handlers get a context of their own instead of runCtx: a runner may cancel
+	// the context it passes to Start before it calls Stop, and in-flight jobs
 	// must keep a live context while Stop drains them. WithoutCancel keeps the
 	// parent's values but not its cancellation; cancelRun releases the handlers
 	// once the drain has finished.
@@ -268,39 +268,41 @@ func (s *Scheduler) Stop(ctx context.Context) error {
 	s.stopWaiters++
 	s.mu.Unlock()
 
-	select {
-	case <-done:
-		s.mu.Lock()
-		s.stopWaiters--
-		s.mu.Unlock()
-		s.state.Store(stateClosed)
-		s.cancelRun()
-		return nil
-	default:
-	}
+	drained := waitDrained(ctx, done)
 
-	select {
-	case <-done:
-		// Handlers have drained; release Start.
-		s.mu.Lock()
-		s.stopWaiters--
-		s.mu.Unlock()
-		s.state.Store(stateClosed)
-		s.cancelRun()
-		return nil
-	case <-ctx.Done():
+	s.mu.Lock()
+	s.stopWaiters--
+	last := s.stopWaiters == 0
+	handlerCancel := s.handlerCancel
+	s.mu.Unlock()
+	if !drained {
 		// The handler context is shared, so it is cancelled only when no other
 		// Stop with a longer budget is still waiting for the drain. The run
 		// context stays live: the watcher releases Start once handlers return.
-		s.mu.Lock()
-		s.stopWaiters--
-		last := s.stopWaiters == 0
-		handlerCancel := s.handlerCancel
-		s.mu.Unlock()
 		if last && handlerCancel != nil {
 			handlerCancel()
 		}
 		return ctx.Err()
+	}
+	// Handlers have drained; release Start.
+	s.state.Store(stateClosed)
+	s.cancelRun()
+	return nil
+}
+
+// waitDrained reports whether done closed before ctx ended. A drain that has
+// finished wins over a ctx that has ended as well.
+func waitDrained(ctx context.Context, done <-chan struct{}) bool {
+	select {
+	case <-done:
+		return true
+	case <-ctx.Done():
+	}
+	select {
+	case <-done:
+		return true
+	default:
+		return false
 	}
 }
 

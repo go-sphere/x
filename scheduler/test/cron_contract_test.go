@@ -209,11 +209,10 @@ func TestCronContractStopKeepsHandlerContextLiveWhileDraining(t *testing.T) {
 	}
 }
 
-// TestCronContractParentCancelBeforeStopStillDrains pins the shutdown sequence
-// task.Group uses: beginStop cancels the run context before it invokes member
-// Stop. The handler context is detached from that parent, so the drain must
-// still be a real drain — a handler context derived from Start's context would
-// already be dead by the time Stop is called.
+// TestCronContractParentCancelBeforeStopStillDrains covers a runner that cancels
+// Start's context before it calls Stop, as task.Group did up to sphere v0.0.8.
+// The handler context is detached from that parent, so the drain must still be a
+// real drain.
 func TestCronContractParentCancelBeforeStopStillDrains(t *testing.T) {
 	for _, factory := range cronFactories() {
 		t.Run(factory.name, func(t *testing.T) {
@@ -242,7 +241,6 @@ func TestCronContractParentCancelBeforeStopStillDrains(t *testing.T) {
 			waitForChan(t, 3*time.Second, started)
 			running := <-handlerCtx
 
-			// What task.Group does in beginStop: cancel first, then call Stop.
 			cancel()
 			select {
 			case err := <-doneStart:

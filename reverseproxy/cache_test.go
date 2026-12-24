@@ -334,6 +334,23 @@ func TestCommonCache_MissDuringSaveKeepsBody(t *testing.T) {
 	}
 }
 
+// TestCommonCache_CleanupKeepsBodySavedSinceTheMiss covers a Save that completes
+// between a miss and the cleanup the miss scheduled.
+func TestCommonCache_CleanupKeepsBodySavedSinceTheMiss(t *testing.T) {
+	c := setupTestCache(t)
+	ctx := t.Context()
+	const key = "/saved-meanwhile"
+	if err := c.Save(ctx, key, http.Header{}, strings.NewReader("body")); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	c.deleteOrphanBody(ctx, key)
+	_, body, err := c.Load(ctx, key)
+	if err != nil {
+		t.Fatalf("Load after cleanup: %v", err)
+	}
+	ignoreCloseError(body.Close)
+}
+
 // blockingDeleteStorage counts DeleteFile calls and, when release is set,
 // holds each one until release is closed.
 type blockingDeleteStorage struct {

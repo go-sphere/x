@@ -245,7 +245,8 @@ func TestSearcherHTTPIndexDeleteSearch(t *testing.T) {
 			t.Fatalf("Result metadata = %+v", res)
 		}
 		mu.Lock()
-		if lastSearchReq["q"] != "a" || lastSearchReq["filter"] != "id > 0" {
+		if lastSearchReq["q"] != "a" || lastSearchReq["filter"] != "id > 0" ||
+			lastSearchReq["offset"] != 5.0 || lastSearchReq["limit"] != 2.0 {
 			mu.Unlock()
 			t.Fatalf("search request = %+v", lastSearchReq)
 		}

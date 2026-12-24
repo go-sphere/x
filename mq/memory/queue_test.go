@@ -339,3 +339,57 @@ func TestPublishFullQueueUnblocksMultipleProducersAndRaceClose(t *testing.T) {
 		}
 	})
 }
+
+// TestPublishPassesOnCoalescedSignal pins that no producer stays blocked while
+// the buffer has room. Two slots freed before any producer runs leave a single
+// signal, so the producer it wakes has to wake the next one.
+func TestPublishPassesOnCoalescedSignal(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := t.Context()
+		q := NewQueue[int](WithQueueSize(2))
+		defer func() { _ = q.Close() }()
+		for i := range 2 {
+			if err := q.Publish(ctx, "topic", i); err != nil {
+				t.Fatalf("seed Publish: %v", err)
+			}
+		}
+		errs := make(chan error, 2)
+		for i := range 2 {
+			go func() { errs <- q.Publish(ctx, "topic", 10+i) }()
+		}
+		synctest.Wait() // both producers are parked on the full buffer
+
+		tq := q.queues["topic"]
+		<-tq.ch
+		<-tq.ch
+		tq.signalFreed()
+		synctest.Wait()
+		if got := len(errs); got != 2 {
+			t.Fatalf("%d of 2 producers finished with two free slots", got)
+		}
+	})
+}
+
+// TestConsumeRacingCloseDeliversAcceptedMessage is the consumer side of the
+// Close contract: a Consume that finds a buffered message and the shutdown at
+// the same time returns the message.
+func TestConsumeRacingCloseDeliversAcceptedMessage(t *testing.T) {
+	for range 5000 {
+		ctx := t.Context()
+		q := NewQueue[int]()
+		result := make(chan error, 1)
+		go func() {
+			_, err := q.Consume(ctx, "topic")
+			result <- err
+		}()
+		if err := q.Publish(ctx, "topic", 7); err != nil {
+			t.Fatalf("Publish: %v", err)
+		}
+		if err := q.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if err := <-result; err != nil {
+			t.Fatalf("Consume = %v, want the message accepted before Close", err)
+		}
+	}
+}

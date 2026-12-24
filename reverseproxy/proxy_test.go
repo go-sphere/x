@@ -50,7 +50,6 @@ func TestDefaultCacheKey(t *testing.T) {
 	}
 }
 
-// TestCreateCacheReverseProxy tests the creation of a cached reverse proxy
 // TestCacheTeeDoesNotRaceWithTrailers pins that the cached copy of a body is
 // taken on the proxy's own read path. A helper goroutine reading the upstream
 // body raced with httputil.ReverseProxy over the response's Trailer map, which
@@ -1729,4 +1728,144 @@ func TestServeCacheReverseProxy_CredentialedRequestBypassesCachedAnonymousRespon
 	if cookieRec.Code != http.StatusOK || cookieRec.Body.String() != "user-cookie" {
 		t.Fatalf("cookie = %d %q, want 200 user-cookie", cookieRec.Code, cookieRec.Body.String())
 	}
+}
+
+// TestReverseProxyClientDisconnectIsNotCached pins that a download the client
+// abandons is not stored: the copy ends early, and an entry made from it would
+// give every later client a truncated body.
+func TestReverseProxyClientDisconnectIsNotCached(t *testing.T) {
+	cache := &saveNotifyCache{Cache: setupTestCache(t), saved: make(chan error, 1)}
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("first half"))
+		w.(http.Flusher).Flush()
+		<-r.Context().Done()
+	}))
+	defer backend.Close()
+	backendURL, err := url.Parse(backend.URL)
+	if err != nil {
+		t.Fatalf("Parse URL: %v", err)
+	}
+	proxy, err := CreateCacheReverseProxy(cache, WithTargetURL(backendURL))
+	if err != nil {
+		t.Fatalf("CreateCacheReverseProxy: %v", err)
+	}
+	frontend := httptest.NewServer(http.HandlerFunc(ServeCacheReverseProxy(cache, proxy)))
+	defer frontend.Close()
+
+	resp, err := frontend.Client().Get(frontend.URL + "/abandoned")
+	if err != nil {
+		t.Fatalf("GET: %v", err)
+	}
+	if _, err := io.ReadFull(resp.Body, make([]byte, len("first half"))); err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	_ = resp.Body.Close()
+
+	select {
+	case err := <-cache.saved:
+		if err == nil {
+			t.Fatal("a response the client abandoned was saved as complete")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Save did not finish after the client left")
+	}
+}
+
+// TestClosingBodyEarlyFailsTheSave covers the one ending the network tests
+// cannot force: the proxy closes the body before it has read an error or EOF.
+func TestClosingBodyEarlyFailsTheSave(t *testing.T) {
+	queue := newCacheQueue()
+	body := &teeBody{src: io.NopCloser(strings.NewReader("first half, second half")), queue: queue}
+	if _, err := io.ReadFull(body, make([]byte, len("first half"))); err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if err := body.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if got, err := io.ReadAll(queue); !errors.Is(err, errClientGone) {
+		t.Fatalf("cache side = %q, %v; want errClientGone", got, err)
+	}
+}
+
+// TestCustomCheckerNeverStoresSetCookie pins that Set-Cookie stays out of the
+// cache even when a custom checker accepts the response: a hit would hand one
+// client's session to the next.
+func TestCustomCheckerNeverStoresSetCookie(t *testing.T) {
+	cache := &saveNotifyCache{Cache: setupTestCache(t), saved: make(chan error, 1)}
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Set-Cookie", "session=alice")
+		_, _ = w.Write([]byte("page"))
+	}))
+	defer backend.Close()
+	backendURL, err := url.Parse(backend.URL)
+	if err != nil {
+		t.Fatalf("Parse URL: %v", err)
+	}
+	proxy, err := CreateCacheReverseProxy(cache, WithTargetURL(backendURL),
+		WithResponseCacheCheck(func(*http.Response) bool { return true }))
+	if err != nil {
+		t.Fatalf("CreateCacheReverseProxy: %v", err)
+	}
+	handler := ServeCacheReverseProxy(cache, proxy)
+
+	first := httptest.NewRecorder()
+	handler(first, httptest.NewRequest(http.MethodGet, "/page", nil))
+	if first.Header().Get("Set-Cookie") == "" {
+		t.Fatal("the client that logged in did not get its cookie")
+	}
+	select {
+	case err := <-cache.saved:
+		if err != nil {
+			t.Fatalf("Save: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("response was not saved")
+	}
+
+	backend.Close()
+	hit := httptest.NewRecorder()
+	handler(hit, httptest.NewRequest(http.MethodGet, "/page", nil))
+	if hit.Body.String() != "page" || hit.Header().Get("Set-Cookie") != "" {
+		t.Fatalf("cache hit = %q, Set-Cookie %q; want the page without a cookie", hit.Body, hit.Header().Get("Set-Cookie"))
+	}
+}
+
+// TestConcurrentMissesSaveOnce pins that misses for one key which overlap share
+// a single save.
+func TestConcurrentMissesSaveOnce(t *testing.T) {
+	cache := newSaveContextCache()
+	defer close(cache.release)
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("response"))
+	}))
+	defer backend.Close()
+	backendURL, err := url.Parse(backend.URL)
+	if err != nil {
+		t.Fatalf("Parse URL: %v", err)
+	}
+	counting := &countingSaveCache{Cache: cache}
+	proxy, err := CreateCacheReverseProxy(counting, WithTargetURL(backendURL))
+	if err != nil {
+		t.Fatalf("CreateCacheReverseProxy: %v", err)
+	}
+
+	proxy.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/same", nil))
+	<-cache.started // the first save is now held open
+	proxy.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/same", nil))
+	time.Sleep(50 * time.Millisecond) // time for a second save to start
+	if got := counting.saves.Load(); got != 1 {
+		t.Fatalf("saves = %d, want 1", got)
+	}
+}
+
+type countingSaveCache struct {
+	Cache
+	saves atomic.Int32
+}
+
+func (c *countingSaveCache) Save(ctx context.Context, key string, header http.Header, reader io.Reader) error {
+	if c.saves.Add(1) > 1 {
+		return nil
+	}
+	return c.Cache.Save(ctx, key, header, reader)
 }

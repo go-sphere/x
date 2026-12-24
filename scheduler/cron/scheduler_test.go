@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -186,11 +187,66 @@ func TestCronPanicLogsOnceAndStopWithExpiredCtxAfterDrain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s2.state.Store(stateStopping)
 	s2.stopDone = drainedStopDone
 	expiredCtx, expiredCancel := context.WithCancel(context.Background())
 	expiredCancel()
-	if err := s2.Stop(expiredCtx); err != nil {
-		t.Fatalf("Stop with expired ctx when stopDone already closed = %v, want nil", err)
+	// Repeated, because a select picks among ready channels at random.
+	for range 20 {
+		s2.state.Store(stateStopping)
+		if err := s2.Stop(expiredCtx); err != nil {
+			t.Fatalf("Stop with expired ctx when stopDone already closed = %v, want nil", err)
+		}
+	}
+}
+
+type skipLogger struct {
+	skipped chan struct{}
+}
+
+func (l skipLogger) Info(msg string, _ ...any) {
+	if msg == "skip" {
+		select {
+		case l.skipped <- struct{}{}:
+		default:
+		}
+	}
+}
+
+func (skipLogger) Error(error, string, ...any) {}
+
+// TestTickIsSkippedWhileJobRuns pins that a job never overlaps itself: a tick
+// that fires during the previous run is reported to the logger and dropped.
+func TestTickIsSkippedWhileJobRuns(t *testing.T) {
+	logger := skipLogger{skipped: make(chan struct{}, 1)}
+	s, err := NewScheduler(Config{Seconds: true}, WithLogger(logger))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var runs atomic.Int32
+	release := make(chan struct{})
+	if err := s.Register("slow", "* * * * * *", func(context.Context) error {
+		runs.Add(1)
+		<-release
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	startDone := make(chan error, 1)
+	go func() { startDone <- s.Start(context.Background()) }()
+
+	select {
+	case <-logger.skipped:
+	case <-time.After(5 * time.Second):
+		t.Error("no tick was skipped while the job was running")
+	}
+	if got := runs.Load(); got != 1 {
+		t.Errorf("runs while the first had not returned = %d, want 1", got)
+	}
+	close(release)
+	if err := s.Stop(context.Background()); err != nil {
+		t.Fatalf("Stop: %v", err)
+	}
+	if err := <-startDone; err != nil {
+		t.Fatalf("Start = %v, want nil", err)
 	}
 }

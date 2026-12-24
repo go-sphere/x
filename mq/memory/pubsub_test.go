@@ -303,3 +303,21 @@ func TestBroadcastSkipsStoppedSubscription(t *testing.T) {
 	default:
 	}
 }
+
+func TestStoppedSubscriptionIsForgotten(t *testing.T) {
+	p := NewPubSub[int]()
+	t.Cleanup(func() { _ = p.Stop(context.Background()) })
+	sub, err := p.Subscribe(t.Context(), "topic", func(context.Context, int) error { return nil })
+	if err != nil {
+		t.Fatalf("Subscribe: %v", err)
+	}
+	if err := sub.Stop(); err != nil {
+		t.Fatalf("Stop: %v", err)
+	}
+	<-sub.Done()
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if len(p.topics) != 0 {
+		t.Fatalf("topics after the last subscription stopped = %v, want none", p.topics)
+	}
+}
