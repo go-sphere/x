@@ -4,6 +4,7 @@ go 1.26.8
 
 require (
 	github.com/alicebob/miniredis/v2 v2.40.0
+	github.com/go-sphere/confstore v0.0.6
 	github.com/go-sphere/httpx v0.0.7
 	github.com/go-sphere/httpx/stdx v0.0.7
 	github.com/go-sphere/sphere v0.0.8
@@ -19,7 +20,6 @@ require (
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/go-playground/form/v4 v4.5.1 // indirect
-	github.com/go-sphere/confstore v0.0.6 // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/spf13/cast v1.10.0 // indirect
