@@ -4,10 +4,10 @@ go 1.26.8
 
 require (
 	github.com/alicebob/miniredis/v2 v2.40.0
-	github.com/go-sphere/confstore v0.0.6
-	github.com/go-sphere/httpx v0.0.7
-	github.com/go-sphere/httpx/stdx v0.0.7
-	github.com/go-sphere/sphere v0.0.8
+	github.com/go-sphere/confstore v0.1.0-rc.1
+	github.com/go-sphere/httpx v0.1.0-rc.1
+	github.com/go-sphere/httpx/stdx v0.1.0-rc.1
+	github.com/go-sphere/sphere v0.1.0-rc.1
 	github.com/hibiken/asynq v0.26.0
 	github.com/meilisearch/meilisearch-go v0.37.0
 	github.com/redis/go-redis/v9 v9.23.0

@@ -294,7 +294,7 @@ func (m *Manager) StopTask(ctx context.Context, name string) error {
 		return err
 	}
 
-	return joinStartStop(entry.getStartErr(), entry.getStopErr())
+	return errors.Join(entry.getStartErr(), entry.getStopErr())
 }
 
 // StopAll stops all currently running tasks concurrently.
@@ -405,7 +405,7 @@ func (m *Manager) GetTaskResult(name string) (found bool, err error) {
 	defer m.mu.RUnlock()
 
 	if entry, ok := m.tasks[name]; ok {
-		return true, joinStartStop(entry.getStartErr(), entry.getStopErr())
+		return true, errors.Join(entry.getStartErr(), entry.getStopErr())
 	}
 	if result, ok := m.tombstones[name]; ok {
 		return true, result
@@ -456,7 +456,7 @@ func (m *Manager) removeTaskIfSame(name string, expected *managedTask) {
 // putTombstone records expected's result, evicting the oldest entry when the
 // retention cap is reached. Callers must hold m.mu.
 func (m *Manager) putTombstone(name string, expected *managedTask) {
-	result := joinStartStop(expected.getStartErr(), expected.getStopErr())
+	result := errors.Join(expected.getStartErr(), expected.getStopErr())
 	if _, ok := m.tombstones[name]; !ok {
 		for len(m.tombstones) >= maxTombstones && len(m.tombstoneOrder) > 0 {
 			oldest := m.tombstoneOrder[0]
@@ -521,7 +521,7 @@ func (m *Manager) newCleanupContext() (context.Context, context.CancelFunc) {
 }
 
 func (m *Manager) resultErr() error {
-	return joinStartStop(m.startErr.join(), m.stopErr.join())
+	return errors.Join(m.startErr.join(), m.stopErr.join())
 }
 
 func logTaskError(name string, err error) {
