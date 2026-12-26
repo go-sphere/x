@@ -24,3 +24,7 @@ go get github.com/go-sphere/x@<commit>  # a specific one
 
 `make check` runs tidy-check, lint and tests; `make verify` adds the race
 detector.
+
+## License
+
+**x** is released under the MIT license. [See LICENSE](LICENSE) for details.
