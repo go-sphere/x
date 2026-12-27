@@ -13,10 +13,10 @@ import (
 	"time"
 
 	"github.com/go-sphere/sphere/core/task"
-	"github.com/go-sphere/x/internal/redistest"
 	"github.com/go-sphere/x/scheduler"
 	asynqscheduler "github.com/go-sphere/x/scheduler/asynq"
 	cronscheduler "github.com/go-sphere/x/scheduler/cron"
+	"github.com/go-sphere/x/scheduler/internal/redistest"
 )
 
 var (

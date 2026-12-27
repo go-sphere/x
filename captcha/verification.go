@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/go-sphere/x/internal/randtext"
+	"github.com/go-sphere/x/captcha/internal/randtext"
 )
 
 const (

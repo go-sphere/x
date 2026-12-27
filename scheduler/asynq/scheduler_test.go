@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/go-sphere/x/internal/redistest"
 	"github.com/go-sphere/x/scheduler"
+	"github.com/go-sphere/x/scheduler/internal/redistest"
 	sasynq "github.com/hibiken/asynq"
 	"github.com/redis/go-redis/v9"
 )

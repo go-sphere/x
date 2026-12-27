@@ -8,7 +8,7 @@
 //
 // # Usage
 //
-//	import "github.com/go-sphere/x/internal/redistest"
+//	import "github.com/go-sphere/x/scheduler/internal/redistest"
 //
 //	func TestSomething(t *testing.T) {
 //		client := redistest.NewTestRedisClient(t)

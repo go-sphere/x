@@ -9,8 +9,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/go-sphere/x/internal/redistest"
 	"github.com/go-sphere/x/mq"
+	"github.com/go-sphere/x/mq/internal/redistest"
 	"github.com/go-sphere/x/mq/memory"
 	redismq "github.com/go-sphere/x/mq/redis"
 )
