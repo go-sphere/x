@@ -3,9 +3,8 @@ module github.com/go-sphere/x/reverseproxy
 go 1.26.8
 
 require (
-	github.com/go-sphere/httpx v0.1.0-rc.1
-	github.com/go-sphere/httpx/stdx v0.1.0-rc.1
-	github.com/go-sphere/sphere v0.1.0-rc.1
+	github.com/go-sphere/httpx v0.1.0-rc.2
+	github.com/go-sphere/sphere v0.1.0-rc.2
 )
 
 require (

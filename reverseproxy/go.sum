@@ -12,12 +12,10 @@ github.com/go-playground/form/v4 v4.5.1 h1:b+rich49d6Cj0dlRKunTmMD/pteoElnD+gpk1
 github.com/go-playground/form/v4 v4.5.1/go.mod h1:YbN7U9uNnXsOA1Ac050LOZ2AY6yScYl26mhrhoLpmlM=
 github.com/go-sphere/confstore v0.1.0-rc.1 h1:pkPajqqlxUfPz/+f6nUjZ6QUQVjCU+yyLWt/gf/n+/s=
 github.com/go-sphere/confstore v0.1.0-rc.1/go.mod h1:iZU3NFfMOgfzlJSh3i3NnPGoG0nSDo4eiIbxdOYPBV0=
-github.com/go-sphere/httpx v0.1.0-rc.1 h1:C2uBpVpJIwiJnWNBK05ZnOolR546cSV37ULtOP8ozmM=
-github.com/go-sphere/httpx v0.1.0-rc.1/go.mod h1:Ax1OSjws2m1bP44KFObMzPrroThH+a/8N6ACU5a2rYg=
-github.com/go-sphere/httpx/stdx v0.1.0-rc.1 h1:e9hA9CY+oIf1UMxOq4oi8OBLbdYnkxzYHW3A1pXXU20=
-github.com/go-sphere/httpx/stdx v0.1.0-rc.1/go.mod h1:nlhQJaENO63CudIA51ltlI9p8D7DuO9B9oNMv3qM8iM=
-github.com/go-sphere/sphere v0.1.0-rc.1 h1:BsgUXAUuz6ukFtd4eXsVrFnLy9P1/pN3nCQaDs1lN60=
-github.com/go-sphere/sphere v0.1.0-rc.1/go.mod h1:baZ1h8vBikxAVFrok+38Q4XK2xBJMZaLqNWVarhdD7M=
+github.com/go-sphere/httpx v0.1.0-rc.2 h1:vd1Egm8b9WN7i20p9q84cAxzKtBA27UgJIknzM16UvE=
+github.com/go-sphere/httpx v0.1.0-rc.2/go.mod h1:iQQ0Yv05nAr1mmgrbxFnY4c9UP/iD/uhSRbxildrF34=
+github.com/go-sphere/sphere v0.1.0-rc.2 h1:Ets5HsXeEU0IBC9ta5gx5LaIgb+d5Wc4wutQ5ZwbN/A=
+github.com/go-sphere/sphere v0.1.0-rc.2/go.mod h1:Xxmm4d6wCGOGFuoIctY16/P92qg1rrwLoosv9AyZt7c=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
