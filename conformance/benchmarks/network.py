@@ -59,7 +59,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='httpx-network-') as tmp:
         binary = args.binary or Path(tmp) / 'server.test'
         if not args.binary:
-            subprocess.run([GO, 'test', '-c', './conformance', '-o', str(binary)], cwd=ROOT, check=True)
+            subprocess.run([GO, 'test', '-c', '-o', str(binary), '.'], cwd=ROOT, check=True)
         results = []
         jobs = [(f, s, m) for f in ('gin', 'echo', 'fiber', 'hertz', 'std')
                 for s in ('Empty', 'JSON1K') for m in ('native', 'httpx')]

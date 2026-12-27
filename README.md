@@ -16,7 +16,7 @@ import:
 | `x/mq` | Typed queue and publish-subscribe contract, with the drivers `mq/memory` and `mq/redis`; no acknowledgement or redelivery |
 | `x/taskmanager` | Supervisor for named sphere tasks started and stopped at runtime |
 | `x/scheduler` | Periodic-job and task-queue contract, with the drivers `scheduler/cron` (robfig/cron) and `scheduler/asynq` (hibiken/asynq, Redis) |
-| [`x/httpx`](https://github.com/go-sphere/x/tree/master/httpx) | httpx adapters over Gin, Echo, Fiber and Hertz. **Not actively maintained**; `httpx/stdx` is the supported adapter |
+| `x/ginx`, `x/echox`, `x/fiberx`, `x/hertzx` | [httpx adapters](docs/httpx-adapters.md) over Gin, Echo, Fiber and Hertz. **Not actively maintained**; `httpx/stdx` is the supported adapter |
 
 Like `golang.org/x/exp`, these modules have no release tags. The version is the
 commit: `go get` records it in `go.mod` as `v0.0.0-<date>-<hash>`, and any commit
@@ -41,6 +41,8 @@ go mod tidy                           # requires the submodules instead
 `make check` runs tidy-check, lint and tests in every module; `make verify` adds
 the race detector. `make test MODULES="mq search"` limits a run. The modules do
 not import each other; keep it that way, so that one commit can change them all.
+The one exception is `conformance`, which holds only the tests and benchmarks that
+compare the adapters: it reaches them through `replace`, and nothing requires it.
 
 ## License
 

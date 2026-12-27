@@ -24,7 +24,7 @@
 //		"time"
 //
 //		"github.com/go-sphere/httpx"
-//		"github.com/go-sphere/x/httpx/hertzx"
+//		"github.com/go-sphere/x/hertzx"
 //	)
 //
 //	engine := hertzx.New(hertzx.WithAddr(":8080"))

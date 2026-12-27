@@ -23,7 +23,7 @@
 //		"time"
 //
 //		"github.com/go-sphere/httpx"
-//		"github.com/go-sphere/x/httpx/fiberx"
+//		"github.com/go-sphere/x/fiberx"
 //	)
 //
 //	engine := fiberx.New(fiberx.WithAddr(":8080"))

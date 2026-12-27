@@ -1,4 +1,4 @@
-package fiberx_test
+package ginx_test
 
 import (
 	"fmt"
@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 
+	"github.com/gin-gonic/gin"
 	"github.com/go-sphere/httpx"
-	"github.com/go-sphere/x/httpx/fiberx"
-	"github.com/gofiber/fiber/v3"
+	"github.com/go-sphere/x/ginx"
 )
 
 // serve dispatches one request in-process through httpx.TestRequester.
@@ -35,7 +35,9 @@ func serve(engine httpx.Engine, method, target string) {
 // Build an engine, register a group and a route, and serve requests
 // in-process. Unmatched paths are rendered by the error handler.
 func Example() {
-	engine := fiberx.New()
+	gin.SetMode(gin.ReleaseMode) // keep gin's debug log out of the output
+
+	engine := ginx.New()
 	api := engine.Group("/api")
 	api.GET("/users/:id", func(ctx httpx.Context) error {
 		return ctx.JSON(http.StatusOK, map[string]string{"id": ctx.Param("id")})
@@ -48,16 +50,30 @@ func Example() {
 	// 404 {"success":false,"code":0,"message":"Not Found"}
 }
 
-// An app built by the caller keeps its own fiber.Config; httpx handler errors
-// are still rendered by the adapter's error handler.
-func ExampleWithEngine() {
-	app := fiber.New()
-	engine := fiberx.New(fiberx.WithEngine(app))
-	engine.Group("/api").GET("/admin", func(ctx httpx.Context) error {
-		return httpx.NewForbiddenError("admins only")
+// UseNative mounts gin middleware; it always runs outside the httpx layers
+// registered on the same scope.
+func ExampleRouter_UseNative() {
+	gin.SetMode(gin.ReleaseMode)
+
+	engine := ginx.New()
+	api := engine.Group("/api")
+	api.Use(func(next httpx.Handler) httpx.Handler {
+		return func(ctx httpx.Context) error {
+			fmt.Println("httpx layer")
+			return next(ctx)
+		}
+	})
+	api.(*ginx.Router).UseNative(func(c *gin.Context) {
+		fmt.Println("gin middleware")
+		c.Next()
+	})
+	api.GET("/ping", func(ctx httpx.Context) error {
+		return ctx.Text(http.StatusOK, "pong")
 	})
 
-	serve(engine, http.MethodGet, "/api/admin")
+	serve(engine, http.MethodGet, "/api/ping")
 	// Output:
-	// 403 {"success":false,"code":0,"message":"admins only"}
+	// gin middleware
+	// httpx layer
+	// 200 pong
 }

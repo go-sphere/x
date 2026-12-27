@@ -16,19 +16,19 @@ BENCH_TIME ?= 200ms
 # Native versus httpx, without sockets/client allocations. Compare saved runs
 # with golang.org/x/perf/cmd/benchstat; benchmarks/README.md documents the setup.
 bench-adapter:
-	$(GO) test -run '^$$' -bench '^BenchmarkAdapter$$' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT) -cpu=4 ./conformance
+	$(GO) test -run '^$$' -bench '^BenchmarkAdapter$$' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT) -cpu=4 .
 
 # The shared scenario table (httpxtest) per adapter, driven through each
 # framework's own dispatcher via Suite.Dispatch. Same sampling as bench-adapter
 # (BENCH_COUNT/BENCH_TIME) so the two are comparable.
 bench-suite:
-	$(GO) test -run '^$$' -bench '^BenchmarkHTTPXTestSuite$$' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT) -cpu=4 ./conformance
+	$(GO) test -run '^$$' -bench '^BenchmarkHTTPXTestSuite$$' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT) -cpu=4 .
 
 # The shared scenario table again, but each scenario paired with a hand-written
 # implementation on the raw framework (no httpx at all), so the delta is the
 # price of the abstraction on identical behavior.
 bench-native:
-	$(GO) test -run '^$$' -bench '^BenchmarkNativeVsHTTPX$$' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT) -cpu=4 ./conformance
+	$(GO) test -run '^$$' -bench '^BenchmarkNativeVsHTTPX$$' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT) -cpu=4 .
 
 # Requires Vegeta on PATH or in ~/go/bin. No load-test dependencies enter go.mod.
 bench-network:
@@ -43,7 +43,7 @@ bench-report:
 
 help:
 	@printf '%s\n' \
-	  'Checks run from the repository root: make check MODULES=httpx' \
+	  'Checks run from the repository root: make check MODULES=conformance' \
 	  '' \
 	  'Targets:' \
 	  '  bench-adapter   compare native and httpx allocations/latency' \

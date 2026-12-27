@@ -5,7 +5,7 @@ NILAWAY ?= nilaway
 export GOWORK := off
 
 # Every directory is a module of its own. Narrow a run with MODULES="mq search".
-MODULES ?= captcha httpx mq reverseproxy scheduler search taskmanager
+MODULES ?= captcha conformance echox fiberx ginx hertzx mq reverseproxy scheduler search taskmanager
 
 DIRECT_DEPS_TEMPLATE := {{if and (not .Main) (not .Indirect) (not .Replace)}}{{.Path}}{{end}}
 

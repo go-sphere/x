@@ -16,10 +16,10 @@ import (
 	"github.com/go-sphere/httpx"
 	"github.com/go-sphere/httpx/httpxtest"
 	"github.com/go-sphere/httpx/stdx"
-	"github.com/go-sphere/x/httpx/echox"
-	"github.com/go-sphere/x/httpx/fiberx"
-	"github.com/go-sphere/x/httpx/ginx"
-	"github.com/go-sphere/x/httpx/hertzx"
+	"github.com/go-sphere/x/echox"
+	"github.com/go-sphere/x/fiberx"
+	"github.com/go-sphere/x/ginx"
+	"github.com/go-sphere/x/hertzx"
 	"github.com/gofiber/fiber/v3"
 )
 

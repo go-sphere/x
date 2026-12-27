@@ -74,7 +74,7 @@ def main():
     # inlining decisions, same dependency versions, no rebuild between tables.
     conformance = BIN / 'conformance.test'
     log(f'compiling the conformance benchmark binary -> {rel(conformance)}')
-    run([GO, 'test', '-c', './conformance', '-o', str(conformance)])
+    run([GO, 'test', '-c', '-o', str(conformance), '.'])
     env['framework_versions'] = framework_versions(conformance)
 
     tables = {}
@@ -93,7 +93,7 @@ def main():
     else:
         ginbin = BIN / 'ginx.test'
         log(f'compiling the ginx diagnostic binary -> {rel(ginbin)}')
-        run([GO, 'test', '-c', './ginx', '-o', str(ginbin)])
+        run([GO, 'test', '-C', '../ginx', '-c', '-o', str(ginbin), '.'])
         log(f'measuring the gin deep-chain curves -> {rel(depth_out)}')
         depth_out.write_text(bench_binary(ginbin, '^(BenchmarkGinCallDepth|BenchmarkGinDepthCurve|BenchmarkNestedScopes)$', args))
         gin_depth = parse_bench(depth_out.read_text())

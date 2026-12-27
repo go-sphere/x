@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 
 	"github.com/go-sphere/httpx"
-	"github.com/go-sphere/x/httpx/hertzx"
+	"github.com/go-sphere/x/hertzx"
 )
 
 // serve dispatches one request in-process through httpx.TestRequester.

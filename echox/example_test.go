@@ -1,14 +1,14 @@
-package ginx_test
+package echox_test
 
 import (
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/go-sphere/httpx"
-	"github.com/go-sphere/x/httpx/ginx"
+	"github.com/go-sphere/x/echox"
 )
 
 // serve dispatches one request in-process through httpx.TestRequester.
@@ -29,15 +29,13 @@ func serve(engine httpx.Engine, method, target string) {
 		fmt.Println("error:", err)
 		return
 	}
-	fmt.Println(resp.StatusCode, string(body))
+	fmt.Println(resp.StatusCode, strings.TrimSpace(string(body))) // echo ends JSON with a newline
 }
 
 // Build an engine, register a group and a route, and serve requests
 // in-process. Unmatched paths are rendered by the error handler.
 func Example() {
-	gin.SetMode(gin.ReleaseMode) // keep gin's debug log out of the output
-
-	engine := ginx.New()
+	engine := echox.New()
 	api := engine.Group("/api")
 	api.GET("/users/:id", func(ctx httpx.Context) error {
 		return ctx.JSON(http.StatusOK, map[string]string{"id": ctx.Param("id")})
@@ -50,30 +48,15 @@ func Example() {
 	// 404 {"success":false,"code":0,"message":"Not Found"}
 }
 
-// UseNative mounts gin middleware; it always runs outside the httpx layers
-// registered on the same scope.
-func ExampleRouter_UseNative() {
-	gin.SetMode(gin.ReleaseMode)
-
-	engine := ginx.New()
-	api := engine.Group("/api")
-	api.Use(func(next httpx.Handler) httpx.Handler {
-		return func(ctx httpx.Context) error {
-			fmt.Println("httpx layer")
-			return next(ctx)
-		}
-	})
-	api.(*ginx.Router).UseNative(func(c *gin.Context) {
-		fmt.Println("gin middleware")
-		c.Next()
-	})
-	api.GET("/ping", func(ctx httpx.Context) error {
-		return ctx.Text(http.StatusOK, "pong")
+// Echo has no named wildcards, but the adapter keeps the registered name and
+// pattern visible to Param and FullPath.
+func ExampleRouter_Handle_namedWildcard() {
+	engine := echox.New()
+	engine.Group("/files").GET("/*path", func(ctx httpx.Context) error {
+		return ctx.Text(http.StatusOK, ctx.FullPath()+" "+ctx.Param("path"))
 	})
 
-	serve(engine, http.MethodGet, "/api/ping")
+	serve(engine, http.MethodGet, "/files/docs/readme.txt")
 	// Output:
-	// gin middleware
-	// httpx layer
-	// 200 pong
+	// 200 /files/*path docs/readme.txt
 }

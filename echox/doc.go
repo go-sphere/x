@@ -23,7 +23,7 @@
 //		"time"
 //
 //		"github.com/go-sphere/httpx"
-//		"github.com/go-sphere/x/httpx/echox"
+//		"github.com/go-sphere/x/echox"
 //	)
 //
 //	engine := echox.New(echox.WithAddr(":8080"))

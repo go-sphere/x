@@ -22,7 +22,7 @@
 //		"time"
 //
 //		"github.com/go-sphere/httpx"
-//		"github.com/go-sphere/x/httpx/ginx"
+//		"github.com/go-sphere/x/ginx"
 //	)
 //
 //	engine := ginx.New(ginx.WithAddr(":8080"))

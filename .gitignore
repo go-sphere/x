@@ -29,6 +29,6 @@ go.work.sum
 
 # Benchmark working data: compiled test binaries and raw samples. BENCHMARK.md
 # carries its own tables, so the conclusions survive without them.
-httpx/benchmarks/bin/
-httpx/benchmarks/results/
+conformance/benchmarks/bin/
+conformance/benchmarks/results/
 __pycache__/

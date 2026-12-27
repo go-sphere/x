@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version-file: httpx/go.mod
+          go-version-file: ginx/go.mod
           cache-dependency-path: "**/go.sum"
       # Pinned so a new tool release cannot turn a green branch red on its own.
       - name: Install golangci-lint

@@ -1,14 +1,25 @@
-module github.com/go-sphere/x/httpx
+module github.com/go-sphere/x/conformance
 
 go 1.26.8
+
+// Only tests are here, and nobody requires this module, so it always runs the
+// adapters of the same commit.
+replace (
+	github.com/go-sphere/x/echox => ../echox
+	github.com/go-sphere/x/fiberx => ../fiberx
+	github.com/go-sphere/x/ginx => ../ginx
+	github.com/go-sphere/x/hertzx => ../hertzx
+)
 
 require (
 	github.com/cloudwego/hertz v0.10.6
 	github.com/gin-gonic/gin v1.12.0
-	github.com/go-playground/form/v4 v4.3.1
-	github.com/go-playground/validator/v10 v10.30.4
 	github.com/go-sphere/httpx v0.1.0-rc.1
 	github.com/go-sphere/httpx/stdx v0.1.0-rc.1
+	github.com/go-sphere/x/echox v0.0.0-00010101000000-000000000000
+	github.com/go-sphere/x/fiberx v0.0.0-00010101000000-000000000000
+	github.com/go-sphere/x/ginx v0.0.0-00010101000000-000000000000
+	github.com/go-sphere/x/hertzx v0.0.0-00010101000000-000000000000
 	github.com/gofiber/fiber/v3 v3.5.0
 	github.com/labstack/echo/v4 v4.16.5
 	github.com/valyala/fasthttp v1.74.0
@@ -24,8 +35,10 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gin-contrib/sse v1.1.2 // indirect
+	github.com/go-playground/form/v4 v4.3.1 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
 	github.com/go-playground/universal-translator v0.18.1 // indirect
+	github.com/go-playground/validator/v10 v10.30.4 // indirect
 	github.com/goccy/go-json v0.10.6 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/gofiber/schema v1.8.7 // indirect

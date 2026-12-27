@@ -5,10 +5,12 @@ middleware on a web framework.
 
 **These adapters are not actively maintained.** The supported adapter is
 `github.com/go-sphere/httpx/stdx`, over plain `net/http`. The ones here pass the
-shared conformance suite of the `httpx` version in `go.mod` and may stay on that
-version for a long time. They have no releases: the version is the commit.
+shared conformance suite of the `httpx` version in their `go.mod` and may stay on
+that version for a long time. They have no releases: the version is the commit.
 
-| Package | Framework | State |
+Each adapter is a module of its own, so you only depend on the framework you use:
+
+| Module | Framework | State |
 | --- | --- | --- |
 | `ginx` | Gin | Implements every httpx interface and optional capability, and behaves as `stdx` does. |
 | `echox` | Echo v4 | Fairly complete; its edge cases have had less scrutiny. |
@@ -16,11 +18,11 @@ version for a long time. They have no releases: the version is the commit.
 | `hertzx` | Hertz | Incomplete. An example of adapting a buffering framework; not for production. |
 
 ```sh
-go get github.com/go-sphere/x/httpx@latest
+go get github.com/go-sphere/x/ginx@latest
 ```
 
 ```go
-import "github.com/go-sphere/x/httpx/ginx"
+import "github.com/go-sphere/x/ginx"
 
 engine := ginx.New(ginx.WithAddr(":8080"))
 ```
@@ -89,19 +91,19 @@ handler returns and `Stream` returns `nil` immediately.
 
 ## Testing
 
-Each adapter runs `httpxtest` in its `conformance_test.go`. `conformance/` holds
-what needs all adapters in one process, `stdx` included: the cross-framework
+Each adapter runs `httpxtest` in its `conformance_test.go`. The module
+`conformance` holds what needs all adapters in one process, `stdx` included: the cross-framework
 benchmark tables, the tests that need a real listener, and the check of `stdx`'s
 router against the frameworks'.
 
 ```sh
-make check MODULES=httpx                          # from the repository root
-go test -run TestConformance -v ./ginx            # one adapter's shared suite
+make check MODULES="ginx conformance"             # one adapter and the comparison
+cd ginx && go test -run TestConformance -v .      # one adapter's shared suite
 ```
 
 ## Benchmarks
 
-[`benchmarks/BENCHMARK.md`](https://github.com/go-sphere/x/blob/master/httpx/benchmarks/BENCHMARK.md)
+[`BENCHMARK.md`](https://github.com/go-sphere/x/blob/master/conformance/benchmarks/BENCHMARK.md)
 compares the adapters, `stdx` included, against the framework they wrap.
-`make bench-report` regenerates it; see
-[`benchmarks/README.md`](https://github.com/go-sphere/x/blob/master/httpx/benchmarks/README.md).
+`make -C conformance bench-report` regenerates it; see
+[`benchmarks/README.md`](https://github.com/go-sphere/x/blob/master/conformance/benchmarks/README.md).
