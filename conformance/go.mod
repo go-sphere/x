@@ -14,8 +14,7 @@ replace (
 require (
 	github.com/cloudwego/hertz v0.10.6
 	github.com/gin-gonic/gin v1.12.0
-	github.com/go-sphere/httpx v0.1.0-rc.1
-	github.com/go-sphere/httpx/stdx v0.1.0-rc.1
+	github.com/go-sphere/httpx v0.1.0-rc.2
 	github.com/go-sphere/x/echox v0.0.0-00010101000000-000000000000
 	github.com/go-sphere/x/fiberx v0.0.0-00010101000000-000000000000
 	github.com/go-sphere/x/ginx v0.0.0-00010101000000-000000000000

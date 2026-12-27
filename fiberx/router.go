@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/go-sphere/httpx"
@@ -146,6 +147,7 @@ func (r *Router) normalizeWildcardPath(path string) (string, *wildcardRoute) {
 	if err := httpx.ValidateWildcardPath(joined); err != nil {
 		panic(err)
 	}
+	mustUniqueParams(joined)
 	orig := httpx.WildcardParamName(path)
 	if orig == "" || orig == "*" {
 		return path, nil
@@ -154,6 +156,23 @@ func (r *Router) normalizeWildcardPath(path string) (string, *wildcardRoute) {
 	return fixed, &wildcardRoute{
 		param:   orig,
 		pattern: joined,
+	}
+}
+
+// mustUniqueParams panics when pattern, the joined group and route path, uses
+// one parameter or wildcard name twice, as stdx does: only one of the two values
+// could be read, and Param and BindURI need not agree on which.
+func mustUniqueParams(pattern string) {
+	var names []string
+	for segment := range strings.SplitSeq(pattern, "/") {
+		if len(segment) < 2 || segment[0] != ':' && segment[0] != '*' {
+			continue
+		}
+		name := segment[1:]
+		if slices.Contains(names, name) {
+			panic("fiberx: parameter " + name + " is used twice in " + pattern)
+		}
+		names = append(names, name)
 	}
 }
 

@@ -1,7 +1,7 @@
 github.com/fxamacker/cbor/v2 v2.9.3 h1:oQBnFATpNdY8gJHTndDDv5Xl4QqNaz51G5LLEPhng3Q=
 github.com/fxamacker/cbor/v2 v2.9.3/go.mod h1:vM4b+DJCtHn+zz7h3FFp/hDAI9WNWCsZj23V5ytsSxQ=
-github.com/go-sphere/httpx v0.1.0-rc.1 h1:C2uBpVpJIwiJnWNBK05ZnOolR546cSV37ULtOP8ozmM=
-github.com/go-sphere/httpx v0.1.0-rc.1/go.mod h1:Ax1OSjws2m1bP44KFObMzPrroThH+a/8N6ACU5a2rYg=
+github.com/go-sphere/httpx v0.1.0-rc.2 h1:vd1Egm8b9WN7i20p9q84cAxzKtBA27UgJIknzM16UvE=
+github.com/go-sphere/httpx v0.1.0-rc.2/go.mod h1:iQQ0Yv05nAr1mmgrbxFnY4c9UP/iD/uhSRbxildrF34=
 github.com/gofiber/fiber/v3 v3.5.0 h1:dk7TOUH6DXJGtOLsN2XEG+0ZML7cznzHILTVozbNEK8=
 github.com/gofiber/fiber/v3 v3.5.0/go.mod h1:GOVDTW+gjJvfe0iJyVujbQ1Lnx+JUjFySJRI/9/xX/w=
 github.com/gofiber/schema v1.8.7 h1:7cSagr2ObiUVFuitCOqjKMqIhV+oVbkanP4Ge/wHsnI=

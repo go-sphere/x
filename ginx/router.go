@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -101,7 +102,7 @@ func (r *Router) Group(prefix string, m ...httpx.Middleware) httpx.Router {
 // parents. It panics on an invalid wildcard (httpx.ValidateWildcardPath) and
 // on any registration gin itself rejects, such as a conflicting route.
 func (r *Router) Handle(method, path string, h httpx.Handler) {
-	r.mustValidWildcard(path)
+	r.mustValidPath(path)
 	r.group.Handle(strings.ToUpper(method), path, r.toGinHandler(h))
 }
 
@@ -111,22 +112,41 @@ func (r *Router) HandleStd(method, path string, h http.Handler) {
 	r.Handle(method, path, stdLeaf(h))
 }
 
-// mustValidWildcard fails registration loudly and uniformly across adapters
-// for wildcard shapes the shared contract does not support. Both path and the
+// mustValidPath fails registration loudly and uniformly across adapters
+// for paths the shared contract does not support. Both path and the
 // joined group+route pattern are validated.
-func (r *Router) mustValidWildcard(relPath string) {
+func (r *Router) mustValidPath(relPath string) {
 	if err := httpx.ValidateWildcardPath(relPath); err != nil {
 		panic(err)
 	}
-	if err := httpx.ValidateWildcardPath(joinPaths(r.group.BasePath(), relPath)); err != nil {
+	joined := joinPaths(r.group.BasePath(), relPath)
+	if err := httpx.ValidateWildcardPath(joined); err != nil {
 		panic(err)
+	}
+	mustUniqueParams(joined)
+}
+
+// mustUniqueParams panics when pattern, the joined group and route path, uses
+// one parameter or wildcard name twice, as stdx does: only one of the two values
+// could be read, and Param and BindURI need not agree on which.
+func mustUniqueParams(pattern string) {
+	var names []string
+	for segment := range strings.SplitSeq(pattern, "/") {
+		if len(segment) < 2 || segment[0] != ':' && segment[0] != '*' {
+			continue
+		}
+		name := segment[1:]
+		if slices.Contains(names, name) {
+			panic("ginx: parameter " + name + " is used twice in " + pattern)
+		}
+		names = append(names, name)
 	}
 }
 
 // Any registers h for path with gin's Any, which covers the nine standard
 // HTTP methods.
 func (r *Router) Any(path string, h httpx.Handler) {
-	r.mustValidWildcard(path)
+	r.mustValidPath(path)
 	r.group.Any(path, r.toGinHandler(h))
 }
 

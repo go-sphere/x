@@ -275,11 +275,7 @@ func adapterBenchmarkFactory(tb testing.TB, framework, scenario string, adapted 
 		if adapted {
 			e := stdx.New()
 			register(e)
-			h, ok := e.(http.Handler)
-			if !ok {
-				tb.Fatal("stdx: engine is not an http.Handler")
-			}
-			handler = h
+			handler = e
 		} else {
 			mux := http.NewServeMux()
 			mux.HandleFunc("GET /bench", func(w http.ResponseWriter, r *http.Request) {

@@ -132,11 +132,7 @@ func stdDispatch(tb testing.TB, register func(httpx.Router), req *http.Request) 
 	tb.Helper()
 	engine := stdx.New()
 	register(engine.Group(""))
-	handler, ok := engine.(http.Handler)
-	if !ok {
-		tb.Fatal("stdx: engine is not an http.Handler")
-	}
-	return netHTTPRunner(tb, "stdx", handler, req)
+	return netHTTPRunner(tb, "stdx", engine, req)
 }
 
 func echoDispatch(tb testing.TB, register func(httpx.Router), req *http.Request) func() {
